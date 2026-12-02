@@ -678,6 +678,15 @@ void GeneralPage::initLayout(GeneralPageView &layout)
             return fuzzyToFloat(args.value, 1.f);
         });
 
+    layout.addDropdown<float>(
+        "Gigantified emote size", {"1x", "2x", "4x"}, s.gigantifiedEmoteScale,
+        [](auto value) {
+            return QString::number(value) + "x";
+        },
+        [](const auto &args) {
+            return fuzzyToFloat(args.value, 4.F);
+        });
+
     SettingWidget::checkbox("Remove spaces between emotes",
                             s.removeSpacesBetweenEmotes)
         ->setTooltip("When enabled, adjacent emotes will no longer have an "
@@ -1443,6 +1452,12 @@ void GeneralPage::initLayout(GeneralPageView &layout)
     {
         SettingWidget::checkbox("Open links in incognito/private mode",
                                 s.openLinksIncognito)
+            ->addTo(layout);
+
+        SettingWidget::checkbox(
+            "Open streams and players in incognito/private mode",
+            s.openStreamsIncognito)
+            ->conditionallyEnabledBy(s.openLinksIncognito)
             ->addTo(layout);
     }
 
