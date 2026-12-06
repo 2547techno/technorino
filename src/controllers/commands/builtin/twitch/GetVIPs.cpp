@@ -4,13 +4,11 @@
 
 #include "controllers/commands/builtin/twitch/GetVIPs.hpp"
 
-#include "Application.hpp"
-#include "controllers/accounts/AccountController.hpp"
 #include "controllers/commands/CommandContext.hpp"
 #include "messages/MessageBuilder.hpp"
 #include "providers/IvrApi.hpp"
 #include "providers/twitch/api/Helix.hpp"
-#include "providers/twitch/TwitchAccount.hpp"
+#include "providers/twitch/TwitchAccount.hpp"  // IWYU pragma: keep
 #include "providers/twitch/TwitchChannel.hpp"
 
 namespace {
@@ -85,7 +83,6 @@ QString getVIPs(const CommandContext &ctx)
         return "";
     }
 
-    auto currentUser = getApp()->getAccounts()->twitch.getCurrent();
     if (ctx.twitchChannel->isBroadcaster())
     {
         getHelix()->getChannelVIPs(
