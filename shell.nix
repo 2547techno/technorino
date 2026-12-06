@@ -9,7 +9,7 @@ pkgs.mkShell {
   inputsFrom = [ project ];
 
   nativeBuildInputs = with pkgs; [
-    llvmPackages_19.clang-tools
+    llvmPackages_23.clang-tools
     doxygen
   ];
 
