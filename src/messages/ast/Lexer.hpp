@@ -7,27 +7,18 @@
 
 namespace chatterino::ast {
 
-struct AsterixToken {
-};
-struct UnderlineToken {
-};
-struct TildeToken {
-};
-struct TickToken {
-};
+struct AsterixToken {};
+struct UnderlineToken {};
+struct TildeToken {};
+struct TickToken {};
 struct CharToken {
     QString data;
 };
-struct EndToken {
-};
-struct LeftBracketToken {
-};
-struct RightBracketToken {
-};
-struct LeftParenToken {
-};
-struct RightParenToken {
-};
+struct EndToken {};
+struct LeftBracketToken {};
+struct RightBracketToken {};
+struct LeftParenToken {};
+struct RightParenToken {};
 
 typedef std::variant<struct AsterixToken, struct UnderlineToken,
                      struct TildeToken, struct TickToken, struct CharToken,
