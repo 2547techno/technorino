@@ -550,7 +550,7 @@ UserInfoPopup::UserInfoPopup(bool closeAutomatically, Split *split)
         });
 
         QObject::connect(userlogs.getElement(), &Button::leftClicked, [this] {
-            QDesktopServices::openUrl("https://tv.supa.sh/logs?c=" +
+            QDesktopServices::openUrl("https://lurkology.com/logs?c=" +
                                       this->underlyingChannel_->getName() +
                                       "&u=" + this->userName_);
         });

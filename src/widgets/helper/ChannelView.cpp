@@ -3327,7 +3327,7 @@ void ChannelView::addMessageContextMenuItems(QMenu *menu,
                                     : messageID;
 
                             QDesktopServices::openUrl(QUrl(
-                                u"https://tv.supa.sh/logs?c=" % channelName %
+                                u"https://lurkology.com/logs?c=" % channelName %
                                 u"&d=" % logsDate % u"#" % logsJumpHash));
                         });
     }
