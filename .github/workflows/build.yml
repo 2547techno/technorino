@@ -274,6 +274,17 @@ jobs:
           pip install conan==${{env.CONAN_VERSION}}
           conan --version
           conan profile detect -f
+          profile_path="$HOME/.conan2/profiles/default"
+          cat > "$profile_path" <<EOF
+          [settings]
+          os=Windows
+          arch=${{ env.C2_ARCH == 'arm' && 'armv8' || 'x86_64' }}
+          compiler=msvc
+          compiler.version=194
+          compiler.runtime=dynamic
+          compiler.runtime_type=Release
+          EOF
+          conan profile show -pr default
         shell: bash
 
       - name: Install dependencies (Windows)
