@@ -281,6 +281,7 @@ jobs:
           arch=${{ env.C2_ARCH == 'arm' && 'armv8' || 'x86_64' }}
           compiler=msvc
           compiler.version=194
+          compiler.cppstd=23
           compiler.runtime=dynamic
           compiler.runtime_type=Release
           EOF
