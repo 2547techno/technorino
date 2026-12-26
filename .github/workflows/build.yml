@@ -284,6 +284,8 @@ jobs:
           compiler.cppstd=23
           compiler.runtime=dynamic
           compiler.runtime_type=Release
+          [conf]
+          tools.microsoft.msbuild:vs_version=18
           EOF
           conan profile show -pr default
         shell: bash

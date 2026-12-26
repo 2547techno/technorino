@@ -106,7 +106,8 @@ QJsonObject normalizePaint(const QJsonObject &input)
     if (typeName == "PaintLayerTypeSingleColor")
     {
         result["function"] = "linear-gradient";
-        const auto color = int(colorValue(type["color"].toObject()["hex"].toString()));
+        const auto color =
+            int(colorValue(type["color"].toObject()["hex"].toString()));
         result["stops"] = QJsonArray{
             QJsonObject{{"at", 0}, {"color", color}},
             QJsonObject{{"at", 1}, {"color", color}},
@@ -126,7 +127,8 @@ QJsonObject normalizePaint(const QJsonObject &input)
             auto stop = value.toObject();
             stops.append(QJsonObject{
                 {"at", stop["at"]},
-                {"color", int(colorValue(stop["color"].toObject()["hex"].toString()))},
+                {"color",
+                 int(colorValue(stop["color"].toObject()["hex"].toString()))},
             });
         }
         result["stops"] = stops;
@@ -171,7 +173,8 @@ QJsonObject normalizePaint(const QJsonObject &input)
             {"x_offset", shadow["offsetX"]},
             {"y_offset", shadow["offsetY"]},
             {"radius", shadow["blur"]},
-            {"color", int(colorValue(shadow["color"].toObject()["hex"].toString()))},
+            {"color",
+             int(colorValue(shadow["color"].toObject()["hex"].toString()))},
         });
     }
     result["shadows"] = shadows;
@@ -208,11 +211,14 @@ QJsonObject normalizeBadge(const QJsonObject &input)
             {"height", 28 * scale},
         });
     }
-    return {{"id", id},
-            {"name", input["name"]},
-            {"tooltip", input["description"]},
-            {"host", QJsonObject{{"url", QStringLiteral("https://cdn.7tv.app/badge/%1").arg(id)},
-                                  {"files", files}}}};
+    return {
+        {"id", id},
+        {"name", input["name"]},
+        {"tooltip", input["description"]},
+        {"host",
+         QJsonObject{
+             {"url", QStringLiteral("https://cdn.7tv.app/badge/%1").arg(id)},
+             {"files", files}}}};
 }
 
 void registerCatalog(const QJsonObject &catalog)
@@ -265,8 +271,8 @@ void applySavedSelections()
         {
             continue;
         }
-        getApp()->getSeventvPaints()->assignLocalPaint(
-            name, row["paint"].toString());
+        getApp()->getSeventvPaints()->assignLocalPaint(name,
+                                                       row["paint"].toString());
         getApp()->getSeventvBadges()->assignLocalBadgeToUsername(
             name, row["badge"].toString());
     }
@@ -318,14 +324,18 @@ void refreshSeventvCosmetics(std::function<void(bool)> onFinished)
 QJsonArray getSeventvLocalPaintCatalog()
 {
     const std::lock_guard lock(catalogMutex);
-    return currentCatalog["data"].toObject()["paints"].toObject()["paints"]
+    return currentCatalog["data"]
+        .toObject()["paints"]
+        .toObject()["paints"]
         .toArray();
 }
 
 QJsonArray getSeventvLocalBadgeCatalog()
 {
     const std::lock_guard lock(catalogMutex);
-    return currentCatalog["data"].toObject()["badges"].toObject()["badges"]
+    return currentCatalog["data"]
+        .toObject()["badges"]
+        .toObject()["badges"]
         .toArray();
 }
 

@@ -90,6 +90,8 @@ jobs:
           compiler.cppstd=23
           compiler.runtime=dynamic
           compiler.runtime_type=Release
+          [conf]
+          tools.microsoft.msbuild:vs_version=18
           '@ | Set-Content -LiteralPath $profilePath -Encoding ascii
           conan profile show -pr default
 

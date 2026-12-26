@@ -184,7 +184,8 @@ void SeventvPaints::assignLocalPaint(const QString &userName,
     });
 }
 
-std::shared_ptr<Paint> SeventvPaints::getKnownPaint(const QString &paintID) const
+std::shared_ptr<Paint> SeventvPaints::getKnownPaint(
+    const QString &paintID) const
 {
     std::shared_lock lock(this->mutex_);
     const auto it = this->knownPaints_.find(paintID);

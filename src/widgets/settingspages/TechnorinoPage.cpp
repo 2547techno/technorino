@@ -205,9 +205,8 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
     paintPreview->setFixedSize(220, 36);
     cosmeticLayout->addWidget(paintPreview);
     auto renderPaintPreview = [paintCombo, paintPreview] {
-        const auto paint =
-            getApp()->getSeventvPaints()->getKnownPaint(
-                paintCombo->currentData().toString());
+        const auto paint = getApp()->getSeventvPaints()->getKnownPaint(
+            paintCombo->currentData().toString());
         if (!paint)
         {
             paintPreview->clear();
@@ -215,9 +214,9 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
             return;
         }
         paintPreview->clear();
-        paintPreview->setPixmap(paint->getPixmap(
-            "PreviewUser", paintPreview->font(), QColor("#d8d8d8"),
-            QSizeF(220, 36), 1, 1));
+        paintPreview->setPixmap(
+            paint->getPixmap("PreviewUser", paintPreview->font(),
+                             QColor("#d8d8d8"), QSizeF(220, 36), 1, 1));
     };
     auto *paintPreviewTimer = new QTimer(this);
     paintPreviewTimer->setInterval(1000);
@@ -229,9 +228,9 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
                              paintPreviewTimer->stop();
                          }
                      });
-    QObject::connect(paintCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                     this, [this, paintCombo, renderPaintPreview,
-                            paintPreviewTimer] {
+    QObject::connect(paintCombo,
+                     QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+                     [this, paintCombo, renderPaintPreview, paintPreviewTimer] {
                          renderPaintPreview();
                          if (paintCombo->currentData().toString().isEmpty())
                          {
@@ -247,61 +246,56 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
     auto *badgePreviewLayout = new QHBoxLayout;
     auto *badgeImagePreview = new QLabel(cosmeticControls);
     badgeImagePreview->setFixedSize(32, 32);
-    auto *badgeNamePreview = new QLabel("Select a badge to preview",
-                                        cosmeticControls);
+    auto *badgeNamePreview =
+        new QLabel("Select a badge to preview", cosmeticControls);
     badgePreviewLayout->addWidget(badgeImagePreview);
     badgePreviewLayout->addWidget(badgeNamePreview);
     badgePreviewLayout->addStretch();
     cosmeticLayout->addLayout(badgePreviewLayout);
     auto *badgePreviewTimer = new QTimer(this);
     badgePreviewTimer->setInterval(200);
-    QObject::connect(badgePreviewTimer, &QTimer::timeout, this,
-                     [this, badgeCombo, badgeImagePreview, badgeNamePreview,
-                      badgePreviewTimer] {
-                         const auto badge = getApp()->getSeventvBadges()
-                                                ->getKnownBadge(
-                                                    badgeCombo->currentData()
-                                                        .toString());
-                         if (!badge)
-                         {
-                             badgeImagePreview->clear();
-                             badgeNamePreview->setText(
-                                 "Select a badge to preview");
-                             badgePreviewTimer->stop();
-                             return;
-                         }
-                         const auto pixmap =
-                             (*badge)->images.getImage1()->pixmapOrLoad();
-                         badgeNamePreview->setText(badgeCombo->currentText());
-                         if (pixmap)
-                         {
-                             badgeImagePreview->setPixmap(
-                                 pixmap->scaled(28, 28, Qt::KeepAspectRatio,
-                                                Qt::SmoothTransformation));
-                             badgePreviewTimer->stop();
-                         }
-                         else if (++this->badgePreviewAttempts_ >= 20)
-                         {
-                             badgeNamePreview->setText("Preview unavailable");
-                             badgePreviewTimer->stop();
-                         }
-                     });
-    QObject::connect(badgeCombo,
-                     QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-                     [this, badgeCombo, badgeImagePreview, badgeNamePreview,
-                      badgePreviewTimer] {
-                         badgeImagePreview->clear();
-                         if (badgeCombo->currentData().toString().isEmpty())
-                         {
-                             badgeNamePreview->setText(
-                                 "Select a badge to preview");
-                             badgePreviewTimer->stop();
-                             return;
-                         }
-                         badgeNamePreview->setText(badgeCombo->currentText());
-                         this->badgePreviewAttempts_ = 0;
-                         badgePreviewTimer->start();
-                     });
+    QObject::connect(
+        badgePreviewTimer, &QTimer::timeout, this,
+        [this, badgeCombo, badgeImagePreview, badgeNamePreview,
+         badgePreviewTimer] {
+            const auto badge = getApp()->getSeventvBadges()->getKnownBadge(
+                badgeCombo->currentData().toString());
+            if (!badge)
+            {
+                badgeImagePreview->clear();
+                badgeNamePreview->setText("Select a badge to preview");
+                badgePreviewTimer->stop();
+                return;
+            }
+            const auto pixmap = (*badge)->images.getImage1()->pixmapOrLoad();
+            badgeNamePreview->setText(badgeCombo->currentText());
+            if (pixmap)
+            {
+                badgeImagePreview->setPixmap(pixmap->scaled(
+                    28, 28, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+                badgePreviewTimer->stop();
+            }
+            else if (++this->badgePreviewAttempts_ >= 20)
+            {
+                badgeNamePreview->setText("Preview unavailable");
+                badgePreviewTimer->stop();
+            }
+        });
+    QObject::connect(
+        badgeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+        [this, badgeCombo, badgeImagePreview, badgeNamePreview,
+         badgePreviewTimer] {
+            badgeImagePreview->clear();
+            if (badgeCombo->currentData().toString().isEmpty())
+            {
+                badgeNamePreview->setText("Select a badge to preview");
+                badgePreviewTimer->stop();
+                return;
+            }
+            badgeNamePreview->setText(badgeCombo->currentText());
+            this->badgePreviewAttempts_ = 0;
+            badgePreviewTimer->start();
+        });
     renderPaintPreview();
     if (!badgeCombo->currentData().toString().isEmpty())
     {
@@ -311,28 +305,28 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
     this->localCatalogRevision_ = getSeventvLocalCatalogRevision();
     auto *catalogWatcher = new QTimer(this);
     catalogWatcher->setInterval(30000);
-    QObject::connect(catalogWatcher, &QTimer::timeout, this,
-                     [this, paintCombo, badgeCombo, populateCombo] {
-                         const auto revision = getSeventvLocalCatalogRevision();
-                         if (revision == this->localCatalogRevision_)
-                         {
-                             return;
-                         }
-                         this->localCatalogRevision_ = revision;
-                         populateCombo(paintCombo,
-                                       getSeventvLocalPaintCatalog());
-                         populateCombo(badgeCombo,
-                                       getSeventvLocalBadgeCatalog());
-                     });
+    QObject::connect(
+        catalogWatcher, &QTimer::timeout, this,
+        [this, paintCombo, badgeCombo, populateCombo] {
+            const auto revision = getSeventvLocalCatalogRevision();
+            if (revision == this->localCatalogRevision_)
+            {
+                return;
+            }
+            this->localCatalogRevision_ = revision;
+            populateCombo(paintCombo, getSeventvLocalPaintCatalog());
+            populateCombo(badgeCombo, getSeventvLocalBadgeCatalog());
+        });
     catalogWatcher->start();
 
     cosmeticLayout->addWidget(targetUser);
     cosmeticLayout->addWidget(paintCombo);
     cosmeticLayout->addWidget(badgeCombo);
-    auto *applyButton = new QPushButton("Apply local cosmetics", cosmeticControls);
+    auto *applyButton =
+        new QPushButton("Apply local cosmetics", cosmeticControls);
     cosmeticLayout->addWidget(applyButton);
-    auto *removeButton =
-        new QPushButton("Remove local cosmetics for username", cosmeticControls);
+    auto *removeButton = new QPushButton("Remove local cosmetics for username",
+                                         cosmeticControls);
     cosmeticLayout->addWidget(removeButton);
     auto *refreshButton =
         new QPushButton("Refresh 7TV cosmetics", cosmeticControls);
@@ -341,141 +335,134 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
     cosmeticLayout->addWidget(refreshStatus);
     layout.addWidget(cosmeticControls,
                      {"local 7TV cosmetics", "paint", "badge", "username"});
-    QObject::connect(targetUser, &QLineEdit::textChanged, this,
-                     [targetUser, paintCombo, badgeCombo](const QString &text) {
-                         const auto wanted = text.trimmed();
-                         const auto rows = QJsonDocument::fromJson(
-                                               getSettings()
-                                                   ->localSevenTVCosmetics.getValue()
-                                                   .toUtf8())
-                                               .array();
-                         for (const auto &value : rows)
-                         {
-                             const auto row = value.toObject();
-                             if (row["user"].toString().compare(
-                                     wanted, Qt::CaseInsensitive) == 0)
-                             {
-                                 paintCombo->setCurrentIndex(
-                                     paintCombo->findData(row["paint"].toString()));
-                                 badgeCombo->setCurrentIndex(
-                                     badgeCombo->findData(row["badge"].toString()));
-                                 return;
-                             }
-                         }
-                         paintCombo->setCurrentIndex(0);
-                         badgeCombo->setCurrentIndex(0);
-                     });
-    QObject::connect(applyButton, &QPushButton::clicked, this,
-                     [targetUser, paintCombo, badgeCombo] {
-                         const auto user = targetUser->text().trimmed().toLower();
-                         if (user.isEmpty())
-                         {
-                             return;
-                         }
-                         const auto findSelection = [](QComboBox *combo) {
-                             if (combo->currentIndex() >= 0)
-                             {
-                                 return combo->currentData().toString();
-                             }
-                             const auto index = combo->findText(
-                                 combo->currentText(), Qt::MatchFixedString);
-                             return index >= 0 ? combo->itemData(index).toString()
-                                               : QString{};
-                         };
-                         const auto paintID = findSelection(paintCombo);
-                         const auto badgeID = findSelection(badgeCombo);
-                         auto rows = QJsonDocument::fromJson(
-                                         getSettings()
-                                             ->localSevenTVCosmetics.getValue()
-                                             .toUtf8())
-                                         .array();
-                         QJsonArray updated;
-                         for (const auto &value : rows)
-                         {
-                             if (value.toObject()["user"].toString().compare(
-                                     user, Qt::CaseInsensitive) != 0)
-                             {
-                                 updated.append(value);
-                             }
-                         }
-                         updated.append(QJsonObject{{"user", user},
-                                                    {"paint", paintID},
-                                                    {"badge", badgeID}});
-                         getSettings()->localSevenTVCosmetics =
-                             QString::fromUtf8(QJsonDocument(updated).toJson(
-                                 QJsonDocument::Compact));
-                         getApp()->getSeventvPaints()->assignLocalPaint(user,
-                                                                        paintID);
-                         getApp()->getSeventvBadges()
-                             ->assignLocalBadgeToUsername(user, badgeID);
-                     });
-    QObject::connect(removeButton, &QPushButton::clicked, this,
-                     [targetUser, paintCombo, badgeCombo] {
-                         const auto user = targetUser->text().trimmed().toLower();
-                         if (user.isEmpty())
-                         {
-                             return;
-                         }
-                         auto rows = QJsonDocument::fromJson(
-                                         getSettings()
-                                             ->localSevenTVCosmetics.getValue()
-                                             .toUtf8())
-                                         .array();
-                         QJsonArray updated;
-                         for (const auto &value : rows)
-                         {
-                             if (value.toObject()["user"].toString().compare(
-                                     user, Qt::CaseInsensitive) != 0)
-                             {
-                                 updated.append(value);
-                             }
-                         }
-                         getSettings()->localSevenTVCosmetics =
-                             QString::fromUtf8(QJsonDocument(updated).toJson(
-                                 QJsonDocument::Compact));
-                         getApp()->getSeventvPaints()->assignLocalPaint(user, {});
-                         getApp()->getSeventvBadges()
-                             ->assignLocalBadgeToUsername(user, {});
-                         paintCombo->setCurrentIndex(0);
-                         badgeCombo->setCurrentIndex(0);
-                     });
-    QObject::connect(refreshButton, &QPushButton::clicked, this,
-                     [this, refreshButton, refreshStatus, paintCombo,
-                      badgeCombo, populateCombo] {
-                         refreshButton->setEnabled(false);
-                         refreshStatus->setText("Refreshing from 7TV…");
-                         QPointer<TechnorinoPage> page(this);
-                         refreshSeventvCosmetics(
-                             [page, refreshButton, refreshStatus, paintCombo,
-                              badgeCombo, populateCombo](bool success) {
-                                 if (!page)
-                                 {
-                                     return;
-                                 }
-                                 QMetaObject::invokeMethod(
-                                     page.data(),
-                                     [page, refreshButton, refreshStatus,
-                                      paintCombo, badgeCombo, populateCombo,
-                                      success] {
-                                         if (!page)
-                                         {
-                                             return;
-                                         }
-                                         refreshButton->setEnabled(true);
-                                         refreshStatus->setText(
-                                             success
-                                                 ? "Cosmetics refreshed from 7TV."
-                                                 : "Refresh failed; keeping the current catalog.");
-                                         populateCombo(
-                                             paintCombo,
-                                             getSeventvLocalPaintCatalog());
-                                         populateCombo(
-                                             badgeCombo,
-                                             getSeventvLocalBadgeCatalog());
-                                     },
-                                     Qt::QueuedConnection);
-                             });
-                     });
+    QObject::connect(
+        targetUser, &QLineEdit::textChanged, this,
+        [targetUser, paintCombo, badgeCombo](const QString &text) {
+            const auto wanted = text.trimmed();
+            const auto rows =
+                QJsonDocument::fromJson(
+                    getSettings()->localSevenTVCosmetics.getValue().toUtf8())
+                    .array();
+            for (const auto &value : rows)
+            {
+                const auto row = value.toObject();
+                if (row["user"].toString().compare(wanted,
+                                                   Qt::CaseInsensitive) == 0)
+                {
+                    paintCombo->setCurrentIndex(
+                        paintCombo->findData(row["paint"].toString()));
+                    badgeCombo->setCurrentIndex(
+                        badgeCombo->findData(row["badge"].toString()));
+                    return;
+                }
+            }
+            paintCombo->setCurrentIndex(0);
+            badgeCombo->setCurrentIndex(0);
+        });
+    QObject::connect(
+        applyButton, &QPushButton::clicked, this,
+        [targetUser, paintCombo, badgeCombo] {
+            const auto user = targetUser->text().trimmed().toLower();
+            if (user.isEmpty())
+            {
+                return;
+            }
+            const auto findSelection = [](QComboBox *combo) {
+                if (combo->currentIndex() >= 0)
+                {
+                    return combo->currentData().toString();
+                }
+                const auto index =
+                    combo->findText(combo->currentText(), Qt::MatchFixedString);
+                return index >= 0 ? combo->itemData(index).toString()
+                                  : QString{};
+            };
+            const auto paintID = findSelection(paintCombo);
+            const auto badgeID = findSelection(badgeCombo);
+            auto rows =
+                QJsonDocument::fromJson(
+                    getSettings()->localSevenTVCosmetics.getValue().toUtf8())
+                    .array();
+            QJsonArray updated;
+            for (const auto &value : rows)
+            {
+                if (value.toObject()["user"].toString().compare(
+                        user, Qt::CaseInsensitive) != 0)
+                {
+                    updated.append(value);
+                }
+            }
+            updated.append(QJsonObject{
+                {"user", user}, {"paint", paintID}, {"badge", badgeID}});
+            getSettings()->localSevenTVCosmetics = QString::fromUtf8(
+                QJsonDocument(updated).toJson(QJsonDocument::Compact));
+            getApp()->getSeventvPaints()->assignLocalPaint(user, paintID);
+            getApp()->getSeventvBadges()->assignLocalBadgeToUsername(user,
+                                                                     badgeID);
+        });
+    QObject::connect(
+        removeButton, &QPushButton::clicked, this,
+        [targetUser, paintCombo, badgeCombo] {
+            const auto user = targetUser->text().trimmed().toLower();
+            if (user.isEmpty())
+            {
+                return;
+            }
+            auto rows =
+                QJsonDocument::fromJson(
+                    getSettings()->localSevenTVCosmetics.getValue().toUtf8())
+                    .array();
+            QJsonArray updated;
+            for (const auto &value : rows)
+            {
+                if (value.toObject()["user"].toString().compare(
+                        user, Qt::CaseInsensitive) != 0)
+                {
+                    updated.append(value);
+                }
+            }
+            getSettings()->localSevenTVCosmetics = QString::fromUtf8(
+                QJsonDocument(updated).toJson(QJsonDocument::Compact));
+            getApp()->getSeventvPaints()->assignLocalPaint(user, {});
+            getApp()->getSeventvBadges()->assignLocalBadgeToUsername(user, {});
+            paintCombo->setCurrentIndex(0);
+            badgeCombo->setCurrentIndex(0);
+        });
+    QObject::connect(
+        refreshButton, &QPushButton::clicked, this,
+        [this, refreshButton, refreshStatus, paintCombo, badgeCombo,
+         populateCombo] {
+            refreshButton->setEnabled(false);
+            refreshStatus->setText("Refreshing from 7TV…");
+            QPointer<TechnorinoPage> page(this);
+            refreshSeventvCosmetics([page, refreshButton, refreshStatus,
+                                     paintCombo, badgeCombo,
+                                     populateCombo](bool success) {
+                if (!page)
+                {
+                    return;
+                }
+                QMetaObject::invokeMethod(
+                    page.data(),
+                    [page, refreshButton, refreshStatus, paintCombo, badgeCombo,
+                     populateCombo, success] {
+                        if (!page)
+                        {
+                            return;
+                        }
+                        refreshButton->setEnabled(true);
+                        refreshStatus->setText(
+                            success ? "Cosmetics refreshed from 7TV."
+                                    : "Refresh failed; keeping the current "
+                                      "catalog.");
+                        populateCombo(paintCombo,
+                                      getSeventvLocalPaintCatalog());
+                        populateCombo(badgeCombo,
+                                      getSeventvLocalBadgeCatalog());
+                    },
+                    Qt::QueuedConnection);
+            });
+        });
 
     layout.addTitle("Client detection");
     SettingWidget::checkbox("Client detection highlights. ",
