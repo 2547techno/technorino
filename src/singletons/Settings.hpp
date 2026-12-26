@@ -875,6 +875,7 @@ public:
 #endif
 
     BoolSetting xChatterino7NoHttp2{"/x-chatterino7/no-http2", false};
+    QStringSetting localSevenTVCosmetics{"/seventv/localCosmetics", "[]"};
 
 private:
     ChatterinoSetting<std::vector<HighlightPhrase>> highlightedMessagesSetting =

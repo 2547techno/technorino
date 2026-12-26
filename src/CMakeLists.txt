@@ -465,6 +465,8 @@ set(SOURCE_FILES
         providers/seventv/SeventvAPI.hpp
         providers/seventv/SeventvBadges.cpp
         providers/seventv/SeventvBadges.hpp
+        providers/seventv/SeventvLocalCosmetics.cpp
+        providers/seventv/SeventvLocalCosmetics.hpp
         providers/seventv/SeventvCosmetics.hpp
         providers/seventv/SeventvEmotes.cpp
         providers/seventv/SeventvEmotes.hpp

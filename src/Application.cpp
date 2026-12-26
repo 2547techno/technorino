@@ -44,6 +44,7 @@
 #include "providers/chatterino/ChatterinoBadges.hpp"
 #include "providers/ffz/FfzBadges.hpp"
 #include "providers/seventv/SeventvBadges.hpp"
+#include "providers/seventv/SeventvLocalCosmetics.hpp"
 #include "providers/seventv/SeventvEventAPI.hpp"
 #include "providers/seventv/SeventvPaints.hpp"
 #include "providers/seventv/SeventvPersonalEmotes.hpp"
@@ -208,6 +209,7 @@ Application::Application(Settings &_settings, const Paths &paths,
     , nmServer(new NativeMessagingServer())
     , updates(_updates)
 {
+    initializeSeventvLocalCosmetics();
 }
 
 Application::~Application()
@@ -306,6 +308,7 @@ void Application::initialize(Settings &settings, const Paths &paths)
         QFontDatabase::addApplicationFont(":/fonts/consolas.otf");
 
     this->initialized = true;
+    startSeventvCosmeticRefresh();
 }
 
 int Application::run()

@@ -24,6 +24,7 @@ public:
     SeventvPaints();
 
     void addPaint(const QJsonObject &paintJson);
+    void assignLocalPaint(const QString &userName, const QString &paintID);
     void assignPaintToUsers(const QString &paintID,
                             std::span<const seventv::eventapi::User> users);
     void clearPaintFromUsers(const QString &paintID,
@@ -39,6 +40,7 @@ private:
     std::unordered_map<QString, std::shared_ptr<Paint>> kickPaintMap_;
     // user-name => paint
     std::unordered_map<QString, std::shared_ptr<Paint>> twitchPaintMap_;
+    std::unordered_map<QString, std::shared_ptr<Paint>> localTwitchPaintMap_;
     // paint-id => paint
     std::unordered_map<QString, std::shared_ptr<Paint>> knownPaints_;
 };

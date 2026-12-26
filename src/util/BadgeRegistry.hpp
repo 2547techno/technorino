@@ -30,6 +30,10 @@ public:
 
     /// Return the badge, if any, that is assigned to the user
     std::optional<EmotePtr> getBadge(const UserId &id) const;
+    std::optional<EmotePtr> getBadge(const UserId &id,
+                                     const QString &userName) const;
+    void assignLocalBadgeToUsername(const QString &userName,
+                                    const QString &badgeID);
 
     std::optional<EmotePtr> getKickBadge(uint64_t id) const;
 
@@ -63,6 +67,7 @@ private:
 
     /// user-id => badge
     std::unordered_map<QString, EmotePtr> badgeMap_;
+    std::unordered_map<QString, EmotePtr> localBadgeMap_;
     /// user-id => badge
     std::unordered_map<uint64_t, EmotePtr> kickBadgeMap_;
     /// badge-id => badge

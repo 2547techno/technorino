@@ -39,6 +39,39 @@ std::optional<EmotePtr> BadgeRegistry::getBadge(const UserId &id) const
     return std::nullopt;
 }
 
+std::optional<EmotePtr> BadgeRegistry::getBadge(const UserId &id,
+                                                const QString &userName) const
+{
+    std::shared_lock lock(this->mutex_);
+    const auto local = this->localBadgeMap_.find(userName.toLower());
+    if (local != this->localBadgeMap_.end())
+    {
+        return local->second;
+    }
+    const auto assigned = this->badgeMap_.find(id.string);
+    if (assigned != this->badgeMap_.end())
+    {
+        return assigned->second;
+    }
+    return std::nullopt;
+}
+
+void BadgeRegistry::assignLocalBadgeToUsername(const QString &userName,
+                                               const QString &badgeID)
+{
+    std::unique_lock lock(this->mutex_);
+    const auto key = userName.toLower();
+    if (badgeID.isEmpty())
+    {
+        this->localBadgeMap_.erase(key);
+    }
+    else if (const auto it = this->knownBadges_.find(badgeID);
+             it != this->knownBadges_.end())
+    {
+        this->localBadgeMap_[key] = it->second;
+    }
+}
+
 std::optional<EmotePtr> BadgeRegistry::getKickBadge(uint64_t id) const
 {
     std::shared_lock lock(this->mutex_);

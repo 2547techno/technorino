@@ -1786,7 +1786,7 @@ std::pair<MessagePtrMut, HighlightAlert> MessageBuilder::makeIrcMessage(
     builder.appendChatterinoBadges(userID);
     builder.appendFfzBadges(twitchChannel, userID);
     builder.appendBttvBadges(userID);
-    builder.appendSeventvBadges(userID);
+    builder.appendSeventvBadges(userID, builder.message().loginName);
 
     builder.appendUsername(tags, args);
 
@@ -2793,9 +2793,10 @@ void MessageBuilder::appendBttvBadges(const QString &userID)
     }
 }
 
-void MessageBuilder::appendSeventvBadges(const QString &userID)
+void MessageBuilder::appendSeventvBadges(const QString &userID,
+                                         const QString &userName)
 {
-    if (auto badge = getApp()->getSeventvBadges()->getBadge({userID}))
+    if (auto badge = getApp()->getSeventvBadges()->getBadge({userID}, userName))
     {
         this->emplace<BadgeElement>(*badge, MessageElementFlag::BadgeSevenTV);
 
