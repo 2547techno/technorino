@@ -259,7 +259,7 @@ jobs:
         if: startsWith(matrix.os, 'windows')
         uses: actions/cache@v5
         with:
-          key: ${{ runner.os }}-${{ runner.arch }}-conan-user-${{ hashFiles('**/conanfile.py') }}-QT6
+          key: ${{ runner.os }}-${{ runner.arch }}-conan-${{ env.CONAN_VERSION }}-${{ hashFiles('**/conanfile.py') }}-QT6
           path: ~/.conan2/
 
       - name: Setup Python (Windows)
@@ -279,6 +279,7 @@ jobs:
           [settings]
           os=Windows
           arch=${{ env.C2_ARCH == 'arm' && 'armv8' || 'x86_64' }}
+          build_type=RelWithDebInfo
           compiler=msvc
           compiler.version=194
           compiler.cppstd=23
