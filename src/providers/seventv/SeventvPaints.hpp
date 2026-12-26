@@ -25,6 +25,7 @@ public:
 
     void addPaint(const QJsonObject &paintJson);
     void assignLocalPaint(const QString &userName, const QString &paintID);
+    std::shared_ptr<Paint> getKnownPaint(const QString &paintID) const;
     void assignPaintToUsers(const QString &paintID,
                             std::span<const seventv::eventapi::User> users);
     void clearPaintFromUsers(const QString &paintID,

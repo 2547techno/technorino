@@ -32,6 +32,8 @@ private:
     DescriptionLabel *cachePath_{};
     GeneralPageView *view_{};
     quint64 localCatalogRevision_{};
+    int paintPreviewAttempts_{};
+    int badgePreviewAttempts_{};
 };
 
 }  // namespace chatterino

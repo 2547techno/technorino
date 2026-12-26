@@ -2,6 +2,7 @@
 
 #include "Application.hpp"
 #include "common/Literals.hpp"
+#include "messages/Emote.hpp"
 #include "providers/seventv/SeventvLocalCosmetics.hpp"
 #include "providers/twitch/TwitchIrcServer.hpp"
 #include "singletons/CrashHandler.hpp"
@@ -20,6 +21,7 @@
 #include <QDesktopServices>
 #include <QCompleter>
 #include <QComboBox>
+#include <QColor>
 #include <QFile>
 #include <QFileDialog>
 #include <QFontDialog>
@@ -31,8 +33,10 @@
 #include <QJsonObject>
 #include <QMetaObject>
 #include <QPointer>
+#include <QPixmap>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSizeF>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -195,6 +199,115 @@ void TechnorinoPage::initLayout(GeneralPageView &layout)
     };
     populateCombo(paintCombo, getSeventvLocalPaintCatalog());
     populateCombo(badgeCombo, getSeventvLocalBadgeCatalog());
+
+    auto *paintPreview = new QLabel("Paint preview", cosmeticControls);
+    paintPreview->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    paintPreview->setFixedSize(220, 36);
+    cosmeticLayout->addWidget(paintPreview);
+    auto renderPaintPreview = [paintCombo, paintPreview] {
+        const auto paint =
+            getApp()->getSeventvPaints()->getKnownPaint(
+                paintCombo->currentData().toString());
+        if (!paint)
+        {
+            paintPreview->clear();
+            paintPreview->setText("Select a paint to preview");
+            return;
+        }
+        paintPreview->clear();
+        paintPreview->setPixmap(paint->getPixmap(
+            "PreviewUser", paintPreview->font(), QColor("#d8d8d8"),
+            QSizeF(220, 36), 1, 1));
+    };
+    auto *paintPreviewTimer = new QTimer(this);
+    paintPreviewTimer->setInterval(1000);
+    QObject::connect(paintPreviewTimer, &QTimer::timeout, this,
+                     [this, renderPaintPreview, paintPreviewTimer] {
+                         renderPaintPreview();
+                         if (++this->paintPreviewAttempts_ >= 10)
+                         {
+                             paintPreviewTimer->stop();
+                         }
+                     });
+    QObject::connect(paintCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                     this, [this, paintCombo, renderPaintPreview,
+                            paintPreviewTimer] {
+                         renderPaintPreview();
+                         if (paintCombo->currentData().toString().isEmpty())
+                         {
+                             paintPreviewTimer->stop();
+                         }
+                         else
+                         {
+                             this->paintPreviewAttempts_ = 0;
+                             paintPreviewTimer->start();
+                         }
+                     });
+
+    auto *badgePreviewLayout = new QHBoxLayout;
+    auto *badgeImagePreview = new QLabel(cosmeticControls);
+    badgeImagePreview->setFixedSize(32, 32);
+    auto *badgeNamePreview = new QLabel("Select a badge to preview",
+                                        cosmeticControls);
+    badgePreviewLayout->addWidget(badgeImagePreview);
+    badgePreviewLayout->addWidget(badgeNamePreview);
+    badgePreviewLayout->addStretch();
+    cosmeticLayout->addLayout(badgePreviewLayout);
+    auto *badgePreviewTimer = new QTimer(this);
+    badgePreviewTimer->setInterval(200);
+    QObject::connect(badgePreviewTimer, &QTimer::timeout, this,
+                     [this, badgeCombo, badgeImagePreview, badgeNamePreview,
+                      badgePreviewTimer] {
+                         const auto badge = getApp()->getSeventvBadges()
+                                                ->getKnownBadge(
+                                                    badgeCombo->currentData()
+                                                        .toString());
+                         if (!badge)
+                         {
+                             badgeImagePreview->clear();
+                             badgeNamePreview->setText(
+                                 "Select a badge to preview");
+                             badgePreviewTimer->stop();
+                             return;
+                         }
+                         const auto pixmap =
+                             (*badge)->images.getImage1()->pixmapOrLoad();
+                         badgeNamePreview->setText(badgeCombo->currentText());
+                         if (pixmap)
+                         {
+                             badgeImagePreview->setPixmap(
+                                 pixmap->scaled(28, 28, Qt::KeepAspectRatio,
+                                                Qt::SmoothTransformation));
+                             badgePreviewTimer->stop();
+                         }
+                         else if (++this->badgePreviewAttempts_ >= 20)
+                         {
+                             badgeNamePreview->setText("Preview unavailable");
+                             badgePreviewTimer->stop();
+                         }
+                     });
+    QObject::connect(badgeCombo,
+                     QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+                     [this, badgeCombo, badgeImagePreview, badgeNamePreview,
+                      badgePreviewTimer] {
+                         badgeImagePreview->clear();
+                         if (badgeCombo->currentData().toString().isEmpty())
+                         {
+                             badgeNamePreview->setText(
+                                 "Select a badge to preview");
+                             badgePreviewTimer->stop();
+                             return;
+                         }
+                         badgeNamePreview->setText(badgeCombo->currentText());
+                         this->badgePreviewAttempts_ = 0;
+                         badgePreviewTimer->start();
+                     });
+    renderPaintPreview();
+    if (!badgeCombo->currentData().toString().isEmpty())
+    {
+        badgePreviewTimer->start();
+    }
+
     this->localCatalogRevision_ = getSeventvLocalCatalogRevision();
     auto *catalogWatcher = new QTimer(this);
     catalogWatcher->setInterval(30000);

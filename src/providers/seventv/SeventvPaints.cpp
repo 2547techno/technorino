@@ -184,6 +184,13 @@ void SeventvPaints::assignLocalPaint(const QString &userName,
     });
 }
 
+std::shared_ptr<Paint> SeventvPaints::getKnownPaint(const QString &paintID) const
+{
+    std::shared_lock lock(this->mutex_);
+    const auto it = this->knownPaints_.find(paintID);
+    return it == this->knownPaints_.end() ? nullptr : it->second;
+}
+
 void SeventvPaints::addPaint(const QJsonObject &paintJson)
 {
     const auto paintID = paintJson["id"].toString();

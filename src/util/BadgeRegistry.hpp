@@ -32,6 +32,7 @@ public:
     std::optional<EmotePtr> getBadge(const UserId &id) const;
     std::optional<EmotePtr> getBadge(const UserId &id,
                                      const QString &userName) const;
+    std::optional<EmotePtr> getKnownBadge(const QString &badgeID) const;
     void assignLocalBadgeToUsername(const QString &userName,
                                     const QString &badgeID);
 

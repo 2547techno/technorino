@@ -56,6 +56,17 @@ std::optional<EmotePtr> BadgeRegistry::getBadge(const UserId &id,
     return std::nullopt;
 }
 
+std::optional<EmotePtr> BadgeRegistry::getKnownBadge(const QString &badgeID) const
+{
+    std::shared_lock lock(this->mutex_);
+    const auto it = this->knownBadges_.find(badgeID);
+    if (it == this->knownBadges_.end())
+    {
+        return std::nullopt;
+    }
+    return it->second;
+}
+
 void BadgeRegistry::assignLocalBadgeToUsername(const QString &userName,
                                                const QString &badgeID)
 {
