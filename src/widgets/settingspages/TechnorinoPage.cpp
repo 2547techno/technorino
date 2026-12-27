@@ -3,6 +3,7 @@
 #include "Application.hpp"
 #include "common/Literals.hpp"
 #include "messages/Emote.hpp"
+#include "messages/Image.hpp"
 #include "providers/seventv/SeventvBadges.hpp"
 #include "providers/seventv/SeventvLocalCosmetics.hpp"
 #include "providers/seventv/SeventvPaints.hpp"
